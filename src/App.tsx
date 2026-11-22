@@ -131,15 +131,12 @@ const AppRoutes = () => {
         return
       }
       if (decision.route === 'ONBOARDING' && decision.remote === undefined) {
-        await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
+        await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations], async () => {
           await db.babies.clear()
           await db.movements.clear()
           await db.weights.clear()
           await db.heightRecords.clear()
           await db.locations.clear()
-          await db.treatments.clear()
-          await db.doseRecords.clear()
-          await db.appointments.clear()
         })
         if (!cancelled) setStartupReady(true)
         return
@@ -149,10 +146,10 @@ const AppRoutes = () => {
         return
       }
 
-      const { baby, movements, weights, heightRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
+      const { baby, movements, weights, heightRecords, locations, settings } = decision.remote
       if (settings !== undefined) applyHouseholdSettings(settings)
       const currentLocalBaby = localBaby
-      await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
+      await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations], async () => {
         const localMovements = currentLocalBaby === null
           ? []
           : await db.movements.where('babyId').equals(currentLocalBaby.id).toArray()
@@ -165,9 +162,6 @@ const AppRoutes = () => {
           await db.heightRecords.clear()
           await db.babies.clear()
           await db.locations.clear()
-          await db.treatments.clear()
-          await db.doseRecords.clear()
-          await db.appointments.clear()
         } else {
           await db.movements.bulkDelete(localMovements.filter((row) => row.serverSeq > 0).map((row) => row.id))
           await db.weights.bulkDelete(localWeights.filter((row) => row.serverSeq > 0).map((row) => row.id))
@@ -179,9 +173,6 @@ const AppRoutes = () => {
         await db.weights.bulkPut(weights)
         await db.heightRecords.bulkPut(heightRecords)
         await db.locations.bulkPut(locations)
-        await db.treatments.bulkPut(treatments)
-        await db.doseRecords.bulkPut(doseRecords)
-        await db.appointments.bulkPut(appointments)
       })
       if (!cancelled) setStartupReady(true)
     }).catch(() => {
@@ -276,17 +267,14 @@ const FirstLaunch = ({ backend, inviteCode, hasHousehold }: { backend: HttpSyncB
 
   useEffect(() => {
     if (decision?.route !== 'HOME' || !decision.remote) return
-    const { baby, movements, weights, heightRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
+    const { baby, movements, weights, heightRecords, locations, settings } = decision.remote
     if (settings !== undefined) applyHouseholdSettings(settings)
-    void db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
+    void db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations], async () => {
       await db.babies.put(baby)
       await db.movements.bulkPut(movements)
       await db.weights.bulkPut(weights)
       await db.heightRecords.bulkPut(heightRecords)
       await db.locations.bulkPut(locations)
-      await db.treatments.bulkPut(treatments)
-      await db.doseRecords.bulkPut(doseRecords)
-      await db.appointments.bulkPut(appointments)
     }).then(() => {
       window.location.reload()
     })
