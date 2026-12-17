@@ -4,6 +4,7 @@ import type {
   Baby,
   DiaperSize,
   HeightRecord,
+  HeadCircumferenceRecord,
   Location,
   Movement,
   UUID,
@@ -18,6 +19,7 @@ const STORES = {
   babies: 'id',
   weights: 'id, babyId, recordedAt, serverSeq',
   heightRecords: 'id, babyId, recordedAt, serverSeq',
+  headCircumferenceRecords: 'id, babyId, recordedAt, serverSeq',
   sizes: 'id',
   locations: 'id, updatedAt',
   treatments: 'id, babyId, status, updatedAt, serverSeq',
@@ -30,6 +32,7 @@ export class CacotasDB extends Dexie {
   babies!: Table<Baby, UUID>
   weights!: Table<WeightRecord, UUID>
   heightRecords!: Table<HeightRecord, UUID>
+  headCircumferenceRecords!: Table<HeadCircumferenceRecord, UUID>
   sizes!: Table<DiaperSize, number>
   locations!: Table<Location, UUID>
   treatments!: Table<Treatment, UUID>
@@ -98,6 +101,7 @@ export class CacotasDB extends Dexie {
       })
     this.version(4).stores(STORES)
     this.version(5).stores(STORES)
+    this.version(6).stores(STORES)
   }
 }
 

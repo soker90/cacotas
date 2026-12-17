@@ -80,6 +80,18 @@ interface HeightRow {
   is_deleted: number
 }
 
+interface HeadCircumferenceRow {
+  seq: number
+  baby_seq: number
+  id: string
+  baby_id: string
+  head_circumference_cm: number
+  recorded_at: number
+  device_id: string
+  revision: number
+  is_deleted: number
+}
+
 interface BabyRow {
   id: string
   name: string
@@ -403,6 +415,17 @@ const rowToHeight = (row: HeightRow) => ({
   deleted: row.is_deleted === 1,
 })
 
+const rowToHeadCircumference = (row: HeadCircumferenceRow) => ({
+  id: row.id,
+  babyId: row.baby_id,
+  headCircumferenceCm: row.head_circumference_cm,
+  recordedAt: row.recorded_at,
+  deviceId: row.device_id,
+  serverSeq: row.baby_seq,
+  revision: row.revision,
+  deleted: row.is_deleted === 1,
+})
+
 const rowToBaby = (row: BabyRow) => ({
   id: row.id,
   name: row.name,
@@ -628,6 +651,37 @@ const handleSync = async (request: Request, env: Env): Promise<Response> => {
     accepted.push(r.id)
   }
 
+  const incomingHeadCircumferenceRecords = Array.isArray(req.headCircumferenceRecords) ? req.headCircumferenceRecords : []
+  for (const record of incomingHeadCircumferenceRecords) {
+    if (typeof record !== 'object' || record === null) return json({ error: 'invalid head circumference' }, 400)
+    const r = record as Record<string, unknown>
+    const revision = Number.isInteger(r.revision) && (r.revision as number) > 0 ? r.revision as number : 1
+    if (typeof r.id !== 'string' || r.id === '' || typeof r.babyId !== 'string' || r.babyId === '' ||
+        typeof r.headCircumferenceCm !== 'number' || !Number.isFinite(r.headCircumferenceCm) || r.headCircumferenceCm < 20 || r.headCircumferenceCm > 60 ||
+        typeof r.recordedAt !== 'number' || !Number.isInteger(r.recordedAt) || r.recordedAt < 0 ||
+        typeof r.deviceId !== 'string' || r.deviceId === '' ||
+        (r.revision !== undefined && (!Number.isInteger(r.revision) || (r.revision as number) < 1)) ||
+        (r.deleted !== undefined && typeof r.deleted !== 'boolean')) return json({ error: 'invalid head circumference' }, 400)
+    const deleted = r.deleted === true
+    const owned = await env.DB.prepare('SELECT id FROM babies WHERE id=?1 AND household_id=?2').bind(r.babyId, householdId).first()
+    if (owned === null) return json({ error: 'forbidden baby' }, 403)
+    const existing = await env.DB.prepare('SELECT id, household_id, baby_id, revision FROM head_circumference_records WHERE id=?1').bind(r.id).first<{ id: string; household_id: string; baby_id: string; revision: number }>()
+    if (existing !== null && existing.household_id !== householdId) return json({ error: 'forbidden head circumference' }, 403)
+    if (existing !== null && existing.baby_id !== r.babyId) return json({ error: 'invalid head circumference owner' }, 400)
+    if (existing === null) {
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO baby_sequences (baby_id, next_seq) VALUES (?1, 2) ON CONFLICT(baby_id) DO UPDATE SET next_seq = next_seq + 1').bind(r.babyId),
+        env.DB.prepare('INSERT INTO head_circumference_records (id, household_id, baby_id, baby_seq, head_circumference_cm, recorded_at, device_id, revision, is_deleted) VALUES (?1, ?2, ?3, (SELECT next_seq - 1 FROM baby_sequences WHERE baby_id=?3), ?4, ?5, ?6, ?7, ?8)').bind(r.id, householdId, r.babyId, r.headCircumferenceCm, r.recordedAt, r.deviceId, revision, deleted ? 1 : 0),
+      ])
+    } else if (revision > existing.revision) {
+      await env.DB.batch([
+        env.DB.prepare('UPDATE baby_sequences SET next_seq=next_seq+1 WHERE baby_id=?1 AND EXISTS (SELECT 1 FROM head_circumference_records WHERE id=?2 AND revision < ?3)').bind(r.babyId, r.id, revision),
+        env.DB.prepare('UPDATE head_circumference_records SET baby_seq=(SELECT next_seq-1 FROM baby_sequences WHERE baby_id=?3), head_circumference_cm=?4, recorded_at=?5, device_id=?6, revision=?7, is_deleted=?8 WHERE id=?1 AND household_id=?2 AND baby_id=?3 AND revision < ?7').bind(r.id, householdId, r.babyId, r.headCircumferenceCm, r.recordedAt, r.deviceId, revision, deleted ? 1 : 0),
+      ])
+    }
+    accepted.push(r.id)
+  }
+
   if (typeof req.baby === 'object' && req.baby !== null) {
     const b = req.baby as Record<string, unknown>
     if (typeof b.id !== 'string' || typeof b.name !== 'string' || typeof b.zoneId !== 'string' || typeof b.createdAt !== 'number' || typeof b.updatedAt !== 'number') return json({ error: 'invalid baby' }, 400)
@@ -735,20 +789,24 @@ const handleSync = async (request: Request, env: Env): Promise<Response> => {
   const movements: ReturnType<typeof rowToMovement>[] = []
   const weights: ReturnType<typeof rowToWeight>[] = []
   const heightRecords: ReturnType<typeof rowToHeight>[] = []
+  const headCircumferenceRecords: ReturnType<typeof rowToHeadCircumference>[] = []
   const hasMore: Record<string, boolean> = {}
   const nextCursors: Record<string, number> = { ...cursors }
   for (const b of babies) {
     const cursor = cursors[b.id] ?? 0
     const rows = await env.DB.prepare(
       `SELECT * FROM (
-         SELECT baby_seq, 'movement' AS row_kind, seq, id, household_id, baby_id, size_id, type, usage_source, quantity, delta, undoes_movement_id, note, occurred_at, recorded_at, device_id, location_id, NULL AS weight_kg, NULL AS length_cm, NULL AS height_cm, NULL AS revision, NULL AS is_deleted
+         SELECT baby_seq, 'movement' AS row_kind, seq, id, household_id, baby_id, size_id, type, usage_source, quantity, delta, undoes_movement_id, note, occurred_at, recorded_at, device_id, location_id, NULL AS weight_kg, NULL AS length_cm, NULL AS height_cm, NULL AS head_circumference_cm, NULL AS revision, NULL AS is_deleted
          FROM movements WHERE household_id=?1 AND baby_id=?2 AND baby_seq>?3
          UNION ALL
-         SELECT baby_seq, 'weight' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, weight_kg, length_cm, NULL AS height_cm, revision, is_deleted
+         SELECT baby_seq, 'weight' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, weight_kg, length_cm, NULL AS height_cm, NULL AS head_circumference_cm, revision, is_deleted
          FROM weights WHERE household_id=?1 AND baby_id=?2 AND baby_seq>?3
          UNION ALL
-         SELECT baby_seq, 'height' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, NULL AS weight_kg, NULL AS length_cm, height_cm, revision, is_deleted
+         SELECT baby_seq, 'height' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, NULL AS weight_kg, NULL AS length_cm, height_cm, NULL AS head_circumference_cm, revision, is_deleted
          FROM height_records WHERE household_id=?1 AND baby_id=?2 AND baby_seq>?3
+         UNION ALL
+         SELECT baby_seq, 'head_circumference' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, NULL AS weight_kg, NULL AS length_cm, NULL AS height_cm, head_circumference_cm, revision, is_deleted
+         FROM head_circumference_records WHERE household_id=?1 AND baby_id=?2 AND baby_seq>?3
        ) ORDER BY baby_seq LIMIT ?4`
     ).bind(householdId, b.id, cursor, PAGE_SIZE).all<Record<string, unknown>>()
     const page = rows.results ?? []
@@ -757,8 +815,10 @@ const handleSync = async (request: Request, env: Env): Promise<Response> => {
         movements.push(rowToMovement(row as unknown as MovementRow))
       } else if (row.row_kind === 'weight') {
         weights.push(rowToWeight(row as unknown as WeightRow))
-      } else {
+      } else if (row.row_kind === 'height') {
         heightRecords.push(rowToHeight(row as unknown as HeightRow))
+      } else {
+        headCircumferenceRecords.push(rowToHeadCircumference(row as unknown as HeadCircumferenceRow))
       }
     }
     const maxSeq = Math.max(cursor, ...page.map((row) => Number(row.baby_seq)))
@@ -786,7 +846,7 @@ const handleSync = async (request: Request, env: Env): Promise<Response> => {
   const treatments = await readHealth('treatments')
   const doseRecords = await readHealth('dose_records')
   const appointments = await readHealth('medical_appointments')
-  return json({ babies, cursors: nextCursors, hasMore, movements, weights, heightRecords, locations, treatments, doseRecords, appointments, accepted, ...(responseSettings !== undefined ? { settings: responseSettings } : {}) })
+  return json({ babies, cursors: nextCursors, hasMore, movements, weights, heightRecords, headCircumferenceRecords, locations, treatments, doseRecords, appointments, accepted, ...(responseSettings !== undefined ? { settings: responseSettings } : {}) })
 }
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()

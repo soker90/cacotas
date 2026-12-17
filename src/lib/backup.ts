@@ -3,6 +3,7 @@ import type {
   Baby,
   DiaperSize,
   HeightRecord,
+  HeadCircumferenceRecord,
   Location,
   Movement,
   MovementType,
@@ -20,6 +21,7 @@ export const exportJSON = async (): Promise<void> => {
     movements: await db.movements.toArray(),
     weights: await db.weights.toArray(),
     heightRecords: await db.heightRecords.toArray(),
+    headCircumferenceRecords: await db.headCircumferenceRecords.toArray(),
     sizes: await db.sizes.toArray(),
     locations: await db.locations.toArray(),
     treatments: await db.treatments.toArray(),
@@ -130,6 +132,17 @@ const parseHeight = (r: Record<string, unknown>): HeightRecord => ({
   deleted: r.deleted === true,
 })
 
+const parseHeadCircumference = (r: Record<string, unknown>): HeadCircumferenceRecord => ({
+  id: isStr(r.id) ? r.id : '',
+  babyId: isStr(r.babyId) ? r.babyId : '',
+  headCircumferenceCm: isNum(r.headCircumferenceCm) ? r.headCircumferenceCm : NaN,
+  recordedAt: isNum(r.recordedAt) ? r.recordedAt : NaN,
+  deviceId: isStr(r.deviceId) ? r.deviceId : '',
+  serverSeq: isNum(r.serverSeq) ? r.serverSeq : 0,
+  revision: Number.isInteger(r.revision) && (r.revision as number) > 0 ? r.revision as number : 1,
+  deleted: r.deleted === true,
+})
+
 const parseSize = (r: Record<string, unknown>): DiaperSize => {
   return {
     id: isNum(r.id) ? r.id : -1,
@@ -167,6 +180,7 @@ export const importJSON = async (file: File): Promise<void> => {
   const movements = parseRows(parsed.movements, parseMovement)
   const weights = parseRows(parsed.weights, parseWeight)
   const heightRecords = parsed.heightRecords === undefined ? [] : parseRows(parsed.heightRecords, parseHeight)
+  const headCircumferenceRecords = parsed.headCircumferenceRecords === undefined ? [] : parseRows(parsed.headCircumferenceRecords, parseHeadCircumference)
   const sizes = parseRows(parsed.sizes, parseSize)
   const treatments = parsed.treatments === undefined ? [] : parseRows(parsed.treatments, (r) => r as unknown as Treatment)
   const doseRecords = parsed.doseRecords === undefined ? [] : parseRows(parsed.doseRecords, (r) => r as unknown as DoseRecord)
@@ -189,6 +203,7 @@ export const importJSON = async (file: File): Promise<void> => {
     !movements ||
     !weights ||
     !heightRecords ||
+    !headCircumferenceRecords ||
     !sizes ||
     !locations ||
     !treatments ||
@@ -210,20 +225,22 @@ export const importJSON = async (file: File): Promise<void> => {
     validMovements.some(
       (m) => m.quantity < 0 || m.sizeId < 0 || !Number.isFinite(m.delta)
     ) ||
-    heightRecords.some((record) => !Number.isFinite(record.heightCm) || record.heightCm < 20 || record.heightCm > 150)
+    heightRecords.some((record) => !Number.isFinite(record.heightCm) || record.heightCm < 20 || record.heightCm > 150) ||
+    headCircumferenceRecords.some((record) => !Number.isFinite(record.headCircumferenceCm) || record.headCircumferenceCm < 20 || record.headCircumferenceCm > 60)
   ) {
     throw new Error('El archivo contiene movimientos corruptos')
   }
 
   await db.transaction(
     'rw',
-    [db.babies, db.movements, db.weights, db.heightRecords, db.sizes, db.locations, db.treatments, db.doseRecords, db.appointments],
+    [db.babies, db.movements, db.weights, db.heightRecords, db.headCircumferenceRecords, db.sizes, db.locations, db.treatments, db.doseRecords, db.appointments],
     async () => {
       await Promise.all([
         db.babies.clear(),
         db.movements.clear(),
         db.weights.clear(),
         db.heightRecords.clear(),
+        db.headCircumferenceRecords.clear(),
         db.sizes.clear(),
         db.locations.clear(),
         db.treatments.clear(),
@@ -234,6 +251,7 @@ export const importJSON = async (file: File): Promise<void> => {
       await db.movements.bulkPut(validMovements)
       await db.weights.bulkPut(weights)
       await db.heightRecords.bulkPut(heightRecords)
+      await db.headCircumferenceRecords.bulkPut(headCircumferenceRecords)
       await db.sizes.bulkPut(sizes)
       await db.locations.bulkPut(locations)
       await db.treatments.bulkPut(treatments)

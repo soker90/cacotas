@@ -47,6 +47,7 @@ export const runSync = async (
     const pendingMovements = await db.movements.where('serverSeq').equals(0).toArray()
     const pendingWeights = await db.weights.where('serverSeq').equals(0).toArray()
     const pendingHeightRecords = await db.heightRecords.where('serverSeq').equals(0).toArray()
+    const pendingHeadCircumferenceRecords = await db.headCircumferenceRecords.where('serverSeq').equals(0).toArray()
     const pendingTreatments = await db.treatments.where('serverSeq').equals(0).toArray()
     const pendingDoseRecords = await db.doseRecords.where('serverSeq').equals(0).toArray()
     const pendingAppointments = await db.appointments.where('serverSeq').equals(0).toArray()
@@ -97,6 +98,7 @@ export const runSync = async (
       movements: pendingMovements,
       weights: pendingWeights,
       heightRecords: pendingHeightRecords,
+      headCircumferenceRecords: pendingHeadCircumferenceRecords,
       treatments: pendingTreatments,
       doseRecords: pendingDoseRecords,
       appointments: pendingAppointments,
@@ -110,6 +112,7 @@ export const runSync = async (
       (localBaby !== undefined && res.movements.some((m) => m.babyId !== localBaby.id)) ||
       (localBaby !== undefined && res.weights.some((w) => w.babyId !== localBaby.id)) ||
       (localBaby !== undefined && (res.heightRecords ?? []).some((r) => r.babyId !== localBaby.id)) ||
+      (localBaby !== undefined && (res.headCircumferenceRecords ?? []).some((r) => r.babyId !== localBaby.id)) ||
       (localBaby !== undefined && (res.treatments ?? []).some((r) => r.babyId !== localBaby.id)) ||
       (localBaby !== undefined && (res.doseRecords ?? []).some((r) => r.babyId !== localBaby.id)) ||
       (localBaby !== undefined && (res.appointments ?? []).some((r) => r.babyId !== localBaby.id))
@@ -121,11 +124,12 @@ export const runSync = async (
 
     await db.transaction(
       'rw',
-      [db.movements, db.weights, db.heightRecords, db.babies, db.locations, db.treatments, db.doseRecords, db.appointments],
+      [db.movements, db.weights, db.heightRecords, db.headCircumferenceRecords, db.babies, db.locations, db.treatments, db.doseRecords, db.appointments],
       async () => {
         await db.movements.bulkPut(res.movements)
         await db.weights.bulkPut(res.weights)
         await db.heightRecords.bulkPut(res.heightRecords ?? [])
+        await db.headCircumferenceRecords.bulkPut(res.headCircumferenceRecords ?? [])
         for (const row of res.treatments ?? []) {
           const mine = await db.treatments.get(row.id)
           if (mine === undefined || row.updatedAt > mine.updatedAt || (row.serverSeq > 0 && mine.serverSeq === 0)) await db.treatments.put(row)
@@ -158,7 +162,7 @@ export const runSync = async (
     )
 
     const receivedCursors: BabyCursors = { ...cursors }
-    for (const row of [...res.movements, ...res.weights, ...(res.heightRecords ?? [])]) {
+    for (const row of [...res.movements, ...res.weights, ...(res.heightRecords ?? []), ...(res.headCircumferenceRecords ?? [])]) {
       receivedCursors[row.babyId] = Math.max(receivedCursors[row.babyId] ?? 0, row.serverSeq)
     }
     for (const [babyId, cursor] of Object.entries(receivedCursors)) {

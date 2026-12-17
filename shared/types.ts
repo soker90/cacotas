@@ -76,6 +76,17 @@ export interface HeightRecord {
   deleted?: boolean;
 }
 
+export interface HeadCircumferenceRecord {
+  id: UUID;
+  babyId: UUID;
+  headCircumferenceCm: number;
+  recordedAt: number;
+  deviceId: string;
+  serverSeq: number;
+  revision?: number;
+  deleted?: boolean;
+}
+
 export interface DiaperSize {
   id: number;
   name: string;

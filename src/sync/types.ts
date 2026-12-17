@@ -2,6 +2,7 @@ import type { DoseRecord, MedicalAppointment, Treatment } from '../../shared/hea
 import type {
   Baby,
   HeightRecord,
+  HeadCircumferenceRecord,
   Location,
   Movement,
   UUID,
@@ -21,6 +22,7 @@ export interface SyncRequest {
   movements: Movement[];
   weights: WeightRecord[];
   heightRecords?: HeightRecord[];
+  headCircumferenceRecords?: HeadCircumferenceRecord[];
   locations?: Location[];
   baby?: Baby;
   settings?: HouseholdSettings;
@@ -38,6 +40,7 @@ export interface SyncResponse {
   movements: Movement[];
   weights: WeightRecord[];
   heightRecords?: HeightRecord[];
+  headCircumferenceRecords?: HeadCircumferenceRecord[];
   locations?: Location[];
   /** Kept during the transition until multi-baby download is implemented. */
   baby?: Baby;

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import type { Baby, HeightRecord, WeightRecord } from '../../../shared/types.ts'
+import type { Baby, HeadCircumferenceRecord, HeightRecord, WeightRecord } from '../../../shared/types.ts'
 import { db } from '../../db/index.ts'
 import { getDeviceId } from '../../sync/device-id.ts'
 import { notifyWrite } from '../../sync/scheduler.ts'
 import { uuid } from '../../lib/uuid.ts'
 import { formatWeightKg } from '../../lib/format-weight.ts'
-import { heightPercentile, weightPercentile } from '../../lib/growth/percentiles.ts'
+import { headCircumferencePercentile, heightPercentile, weightPercentile } from '../../lib/growth/percentiles.ts'
 
 const dateInputValue = (timestamp: number): string => {
   const date = new Date(timestamp)
@@ -34,12 +34,19 @@ export const Growth = ({ baby }: { baby: Baby }) => {
     () => db.heightRecords.where('babyId').equals(baby.id).filter((record) => record.deleted !== true).sortBy('recordedAt'),
     [baby.id]
   )
+  const headCircumferences = useLiveQuery(
+    () => db.headCircumferenceRecords.where('babyId').equals(baby.id).filter((record) => record.deleted !== true).sortBy('recordedAt'),
+    [baby.id]
+  )
   const [weightText, setWeightText] = useState('')
   const [weightDate, setWeightDate] = useState(localDate)
   const [heightText, setHeightText] = useState('')
   const [heightDate, setHeightDate] = useState(localDate)
   const [editingWeightId, setEditingWeightId] = useState<string | null>(null)
   const [editingHeightId, setEditingHeightId] = useState<string | null>(null)
+  const [headCircumferenceText, setHeadCircumferenceText] = useState('')
+  const [headCircumferenceDate, setHeadCircumferenceDate] = useState(localDate)
+  const [editingHeadCircumferenceId, setEditingHeadCircumferenceId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const cancelWeightEdit = (): void => {
@@ -176,7 +183,69 @@ export const Growth = ({ baby }: { baby: Baby }) => {
     setError(null)
   }
 
-  if (weights === undefined || heights === undefined) {
+  const cancelHeadCircumferenceEdit = (): void => {
+    setEditingHeadCircumferenceId(null)
+    setHeadCircumferenceText('')
+    setHeadCircumferenceDate(localDate())
+  }
+
+  const saveHeadCircumference = async (): Promise<void> => {
+    const value = Number(headCircumferenceText.replace(',', '.'))
+    const recordedAt = new Date(`${headCircumferenceDate}T12:00:00`).getTime()
+    if (!Number.isFinite(value) || value < 20 || value > 60 || !Number.isFinite(recordedAt)) {
+      setError('Introduce un perímetro craneal válido en cm y una fecha correcta.')
+      return
+    }
+    const editingRecord = editingHeadCircumferenceId === null
+      ? undefined
+      : headCircumferences?.find((record) => record.id === editingHeadCircumferenceId)
+    if (editingHeadCircumferenceId !== null && editingRecord === undefined) {
+      setError('Ese perímetro craneal ya no está disponible para editarlo.')
+      return
+    }
+    if (editingRecord !== undefined) {
+      if (!window.confirm('¿Guardar los cambios de este perímetro craneal? Se sincronizarán con el otro dispositivo.')) return
+      await db.headCircumferenceRecords.put({
+        ...editingRecord,
+        headCircumferenceCm: value,
+        recordedAt,
+        revision: (editingRecord.revision ?? 1) + 1,
+        deleted: false,
+        serverSeq: 0,
+      })
+    } else {
+      await db.headCircumferenceRecords.add({
+        id: uuid(),
+        babyId: baby.id,
+        headCircumferenceCm: value,
+        recordedAt,
+        deviceId: getDeviceId(),
+        serverSeq: 0,
+        revision: 1,
+        deleted: false,
+      })
+    }
+    notifyWrite()
+    cancelHeadCircumferenceEdit()
+    setError(null)
+  }
+
+  const startHeadCircumferenceEdit = (record: HeadCircumferenceRecord): void => {
+    setEditingHeadCircumferenceId(record.id)
+    setHeadCircumferenceText(String(record.headCircumferenceCm))
+    setHeadCircumferenceDate(dateInputValue(record.recordedAt))
+    setError(null)
+  }
+
+  const deleteHeadCircumference = async (record: HeadCircumferenceRecord): Promise<void> => {
+    if (!window.confirm('¿Borrar este perímetro craneal del histórico? El cambio se sincronizará con el otro dispositivo.')) return
+    await db.headCircumferenceRecords.put({ ...record, revision: (record.revision ?? 1) + 1, deleted: true, serverSeq: 0 })
+    notifyWrite()
+    if (editingHeadCircumferenceId === record.id) cancelHeadCircumferenceEdit()
+    setError(null)
+  }
+
+  if (weights === undefined || heights === undefined || headCircumferences === undefined) {
     return <main className='loading'>…</main>
   }
 
@@ -184,7 +253,7 @@ export const Growth = ({ baby }: { baby: Baby }) => {
     <main className='page'>
       <h1>Crecimiento</h1>
       <p className='muted small'>
-        Registra el peso y la altura por separado. El peso se utiliza para mejorar
+        Registra el peso, la altura y el perímetro craneal por separado. El peso se utiliza para mejorar
         la previsión de cambio de talla. También calculamos los percentiles de peso y
         longitud/altura cuando se han indicado el sexo y la fecha de nacimiento.
         Si no aparecen, comprueba esos datos en Ajustes.
@@ -301,6 +370,38 @@ export const Growth = ({ baby }: { baby: Baby }) => {
                   <div className='growth-history-actions'>
                     <button className='btn-neutral' type='button' onClick={() => { startHeightEdit(record) }}>Editar</button>
                     <button className='btn-neutral' type='button' onClick={() => { void deleteHeight(record) }}>Borrar</button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            )}
+      </section>
+
+      <section className='card growth-section'>
+        <h2>Perímetro craneal</h2>
+        <form className='growth-form' onSubmit={(event) => { event.preventDefault(); void saveHeadCircumference() }}>
+          <label htmlFor='growth-head-circumference'>Perímetro craneal (cm)</label>
+          <input id='growth-head-circumference' type='number' inputMode='decimal' min='20' max='60' step='0.1' placeholder='Ej. 40,5' value={headCircumferenceText} onChange={(event) => setHeadCircumferenceText(event.target.value)} />
+          <label htmlFor='growth-head-circumference-date'>Fecha de medición</label>
+          <input id='growth-head-circumference-date' type='date' value={headCircumferenceDate} onChange={(event) => setHeadCircumferenceDate(event.target.value)} />
+          <button className='primary' type='submit'>{editingHeadCircumferenceId === null ? 'Guardar perímetro' : 'Guardar cambios'}</button>
+          {editingHeadCircumferenceId !== null && <button className='btn-neutral' type='button' onClick={cancelHeadCircumferenceEdit}>Cancelar edición</button>}
+        </form>
+        <h3>Histórico de perímetro craneal</h3>
+        {headCircumferences.length === 0
+          ? <p className='muted small'>Todavía no hay perímetros craneales registrados.</p>
+          : (
+            <ol className='growth-history'>
+              {[...headCircumferences].reverse().map((record) => (
+                <li key={record.id}>
+                  <div className='growth-history-value'>
+                    <span>{formatDate(record.recordedAt)}</span>
+                    <strong>{record.headCircumferenceCm.toLocaleString('es-ES', { maximumFractionDigits: 1 })} cm</strong>
+                    {headCircumferencePercentile(baby, record) !== null && <small className='muted small'>Percentil {headCircumferencePercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}</small>}
+                  </div>
+                  <div className='growth-history-actions'>
+                    <button className='btn-neutral' type='button' onClick={() => { startHeadCircumferenceEdit(record) }}>Editar</button>
+                    <button className='btn-neutral' type='button' onClick={() => { void deleteHeadCircumference(record) }}>Borrar</button>
                   </div>
                 </li>
               ))}
