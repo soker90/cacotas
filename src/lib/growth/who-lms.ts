@@ -36,6 +36,6 @@ export const calculatePercentile = (value: number, table: LmsTable, x: number): 
   const [l, m, s] = lms
   if (m <= 0 || s <= 0) return null
   const z = l === 0 ? Math.log(value / m) / s : (Math.pow(value / m, l) - 1) / (l * s)
-  if (!Number.isFinite(z)) return null
+  if (!Number.isFinite(z) || Math.abs(z) > 5) return null
   return zScoreToPercentile(z)
 }
