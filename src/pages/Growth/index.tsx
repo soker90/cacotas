@@ -406,7 +406,7 @@ export const Growth = ({ baby }: { baby: Baby }) => {
                 </li>
               ))}
             </ol>
-          )}
+            )}
       </section>
       <p className='muted small'>
         Los percentiles son una referencia de seguimiento, no un diagnóstico. En bebés
