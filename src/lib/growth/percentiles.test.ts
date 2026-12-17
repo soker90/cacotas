@@ -32,7 +32,12 @@ describe('head circumference percentiles', () => {
   })
 
   it('does not calculate a percentile when sex or birth date is missing', () => {
-    expect(headCircumferencePercentile({ ...baby('male'), sex: undefined }, record(34.5))).toBeNull()
-    expect(headCircumferencePercentile({ ...baby('male'), birthDate: undefined }, record(34.5))).toBeNull()
+    const babyWithoutSex = baby('male')
+    delete babyWithoutSex.sex
+    const babyWithoutBirthDate = baby('male')
+    delete babyWithoutBirthDate.birthDate
+
+    expect(headCircumferencePercentile(babyWithoutSex, record(34.5))).toBeNull()
+    expect(headCircumferencePercentile(babyWithoutBirthDate, record(34.5))).toBeNull()
   })
 })
