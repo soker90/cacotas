@@ -782,7 +782,7 @@ const handleSync = async (request: Request, env: Env): Promise<Response> => {
          SELECT baby_seq, 'movement' AS row_kind, seq, id, household_id, baby_id, size_id, type, usage_source, quantity, delta, undoes_movement_id, note, occurred_at, recorded_at, device_id, location_id, NULL AS weight_kg, NULL AS length_cm, NULL AS height_cm, NULL AS head_circumference_cm, NULL AS revision, NULL AS is_deleted
          FROM movements WHERE household_id=?1 AND baby_id=?2 AND baby_seq>?3
          UNION ALL
-         SELECT baby_seq, 'weight' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, weight_kg, length_cm, NULL AS height_cm, revision, is_deleted
+         SELECT baby_seq, 'weight' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, weight_kg, length_cm, NULL AS height_cm, NULL AS head_circumference_cm, revision, is_deleted
          FROM weights WHERE household_id=?1 AND baby_id=?2 AND baby_seq>?3
          UNION ALL
          SELECT baby_seq, 'height' AS row_kind, seq, id, household_id, baby_id, NULL AS size_id, NULL AS type, NULL AS usage_source, NULL AS quantity, NULL AS delta, NULL AS undoes_movement_id, NULL AS note, NULL AS occurred_at, recorded_at, device_id, NULL AS location_id, NULL AS weight_kg, NULL AS length_cm, height_cm, NULL AS head_circumference_cm, revision, is_deleted
