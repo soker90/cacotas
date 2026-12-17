@@ -40,6 +40,7 @@ export interface SyncResponse {
   movements: Movement[];
   weights: WeightRecord[];
   heightRecords?: HeightRecord[];
+  headCircumferenceRecords?: HeadCircumferenceRecord[];
   locations?: Location[];
   /** Kept during the transition until multi-baby download is implemented. */
   baby?: Baby;
