@@ -131,11 +131,12 @@ const AppRoutes = () => {
         return
       }
       if (decision.route === 'ONBOARDING' && decision.remote === undefined) {
-        await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
+        await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.headCircumferenceRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
           await db.babies.clear()
           await db.movements.clear()
           await db.weights.clear()
           await db.heightRecords.clear()
+          await db.headCircumferenceRecords.clear()
           await db.locations.clear()
           await db.treatments.clear()
           await db.doseRecords.clear()
@@ -149,7 +150,7 @@ const AppRoutes = () => {
         return
       }
 
-      const { baby, movements, weights, heightRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
+      const { baby, movements, weights, heightRecords, headCircumferenceRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
       if (settings !== undefined) applyHouseholdSettings(settings)
       const currentLocalBaby = localBaby
       await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
@@ -173,11 +174,15 @@ const AppRoutes = () => {
           await db.weights.bulkDelete(localWeights.filter((row) => row.serverSeq > 0).map((row) => row.id))
           const localHeights = currentLocalBaby === null ? [] : await db.heightRecords.where('babyId').equals(currentLocalBaby.id).toArray()
           await db.heightRecords.bulkDelete(localHeights.filter((row) => row.serverSeq > 0).map((row) => row.id))
+          const localHeadCircumferences = await db.headCircumferenceRecords.where('babyId').equals(currentLocalBaby.id).toArray()
+          await db.headCircumferenceRecords.bulkDelete(localHeadCircumferences.filter((row) => row.serverSeq > 0).map((row) => row.id))
         }
         await db.babies.put(baby)
         await db.movements.bulkPut(movements)
         await db.weights.bulkPut(weights)
         await db.heightRecords.bulkPut(heightRecords)
+      await db.headCircumferenceRecords.bulkPut(headCircumferenceRecords)
+        await db.headCircumferenceRecords.bulkPut(headCircumferenceRecords)
         await db.locations.bulkPut(locations)
         await db.treatments.bulkPut(treatments)
         await db.doseRecords.bulkPut(doseRecords)
@@ -276,7 +281,7 @@ const FirstLaunch = ({ backend, inviteCode, hasHousehold }: { backend: HttpSyncB
 
   useEffect(() => {
     if (decision?.route !== 'HOME' || !decision.remote) return
-    const { baby, movements, weights, heightRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
+    const { baby, movements, weights, heightRecords, headCircumferenceRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
     if (settings !== undefined) applyHouseholdSettings(settings)
     void db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
       await db.babies.put(baby)
