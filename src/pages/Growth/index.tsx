@@ -187,6 +187,7 @@ export const Growth = ({ baby }: { baby: Baby }) => {
         Registra el peso y la altura por separado. El peso se utiliza para mejorar
         la previsión de cambio de talla. También calculamos los percentiles de peso y
         longitud/altura cuando se han indicado el sexo y la fecha de nacimiento.
+        Si no aparecen, comprueba esos datos en Ajustes.
       </p>
 
       <section className='card growth-section'>
@@ -306,6 +307,11 @@ export const Growth = ({ baby }: { baby: Baby }) => {
             </ol>
             )}
       </section>
+      <p className='muted small'>
+        Los percentiles son una referencia de seguimiento, no un diagnóstico. En bebés
+        prematuros se utiliza la edad corregida hasta los dos años si se conocen las
+        semanas de gestación.
+      </p>
       {error && <p role='alert' className='error'>{error}</p>}
     </main>
   )
