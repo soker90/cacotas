@@ -1,0 +1,15 @@
+WHO Child Growth Standards data
+================================
+
+The bundled LMS reference tables for weight-for-age and length/height-for-age
+come from the WHO Child Growth Standards (0–5 years), for boys and girls.
+
+Primary source: https://www.who.int/tools/child-growth-standards
+
+The tables are reproduced for local computation. Cacotas is not affiliated
+with, endorsed by, or certified by the World Health Organization. The MIT
+license in LICENSE-who-growth-standards applies to the source code of the
+upstream who-growth-standards project, not to the underlying WHO reference data.
+
+Upstream source code and table packaging:
+https://github.com/SunnySeedApp/who-growth-standards

@@ -140,7 +140,7 @@ export const Onboarding = () => {
               id: uuid(),
               babyId,
               weightKg: birthWeightKg,
-              recordedAt: now,
+              recordedAt: new Date(`${birthDate}T12:00:00`).getTime(),
               deviceId,
               serverSeq: 0,
               revision: 1,

@@ -6,6 +6,7 @@ import { getDeviceId } from '../../sync/device-id.ts'
 import { notifyWrite } from '../../sync/scheduler.ts'
 import { uuid } from '../../lib/uuid.ts'
 import { formatWeightKg } from '../../lib/format-weight.ts'
+import { heightPercentile, weightPercentile } from '../../lib/growth/percentiles.ts'
 
 const dateInputValue = (timestamp: number): string => {
   const date = new Date(timestamp)
@@ -184,7 +185,9 @@ export const Growth = ({ baby }: { baby: Baby }) => {
       <h1>Crecimiento</h1>
       <p className='muted small'>
         Registra el peso y la altura por separado. El peso se utiliza para mejorar
-        la previsión de cambio de talla; la altura solo se guarda como histórico.
+        la previsión de cambio de talla. También calculamos los percentiles de peso y
+        longitud/altura cuando se han indicado el sexo y la fecha de nacimiento.
+        Si no aparecen, comprueba esos datos en Ajustes.
       </p>
 
       <section className='card growth-section'>
@@ -230,6 +233,11 @@ export const Growth = ({ baby }: { baby: Baby }) => {
                   <div className='growth-history-value'>
                     <span>{formatDate(record.recordedAt)}</span>
                     <strong>{formatWeightKg(record.weightKg)} kg</strong>
+                    {weightPercentile(baby, record) !== null && (
+                      <small className='muted small'>
+                        Percentil {weightPercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}
+                      </small>
+                    )}
                   </div>
                   <div className='growth-history-actions'>
                     <button className='btn-neutral' type='button' onClick={() => { startWeightEdit(record) }}>Editar</button>
@@ -284,6 +292,11 @@ export const Growth = ({ baby }: { baby: Baby }) => {
                   <div className='growth-history-value'>
                     <span>{formatDate(record.recordedAt)}</span>
                     <strong>{record.heightCm.toLocaleString('es-ES', { maximumFractionDigits: 1 })} cm</strong>
+                    {heightPercentile(baby, record) !== null && (
+                      <small className='muted small'>
+                        Percentil {heightPercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}
+                      </small>
+                    )}
                   </div>
                   <div className='growth-history-actions'>
                     <button className='btn-neutral' type='button' onClick={() => { startHeightEdit(record) }}>Editar</button>
@@ -294,6 +307,11 @@ export const Growth = ({ baby }: { baby: Baby }) => {
             </ol>
             )}
       </section>
+      <p className='muted small'>
+        Los percentiles son una referencia de seguimiento, no un diagnóstico. En bebés
+        prematuros se utiliza la edad corregida hasta los dos años si se conocen las
+        semanas de gestación.
+      </p>
       {error && <p role='alert' className='error'>{error}</p>}
     </main>
   )
