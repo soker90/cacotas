@@ -1,5 +1,5 @@
 import type { DoseRecord, MedicalAppointment, Treatment } from '../../shared/health.ts'
-import type { Baby, HeightRecord, Location, Movement, WeightRecord } from '../../shared/types.ts'
+import type { Baby, HeadCircumferenceRecord, HeightRecord, Location, Movement, WeightRecord } from '../../shared/types.ts'
 import type { HouseholdSettings } from '../../shared/types.ts'
 import type { SyncBackend } from './backend.ts'
 
@@ -17,6 +17,7 @@ export interface StartupDecision {
     movements: Movement[]
     weights: WeightRecord[]
     heightRecords: HeightRecord[]
+    headCircumferenceRecords: HeadCircumferenceRecord[]
     locations: Location[]
     settings?: HouseholdSettings
     treatments: Treatment[]
@@ -48,6 +49,7 @@ export const resolveStartup = async (
       movements: [],
       weights: [],
       heightRecords: [],
+      headCircumferenceRecords: [],
       locations: [],
       treatments: [],
       doseRecords: [],
@@ -61,6 +63,7 @@ export const resolveStartup = async (
           movements: res.movements,
           weights: res.weights,
           heightRecords: res.heightRecords ?? [],
+          headCircumferenceRecords: res.headCircumferenceRecords ?? [],
           locations: res.locations ?? [],
           treatments: res.treatments ?? [],
           doseRecords: res.doseRecords ?? [],
