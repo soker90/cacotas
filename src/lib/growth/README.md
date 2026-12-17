@@ -8,4 +8,4 @@ Cacotas incorpora las tablas LMS de la OMS para peso para la edad y longitud/alt
 - Proyecto de origen: https://github.com/SunnySeedApp/who-growth-standards
 - Fuente primaria: https://www.who.int/tools/child-growth-standards
 
-Cacotas solo muestra los percentiles si hay sexo y fecha de nacimiento. En prematuros aplica la edad corregida hasta los dos años, cuando se conocen las semanas de gestación. No se extrapolan valores fuera del rango publicado. Los percentiles describen la posición respecto a una población de referencia y no son un diagnóstico.
+Cacotas solo muestra los percentiles si hay sexo y fecha de nacimiento. En prematuros aplica la edad corregida hasta los dos años, cuando se conocen las semanas de gestación. No se extrapolan valores fuera del rango publicado y se ocultan mediciones con puntuaciones Z extremas (|Z| > 5), que la OMS considera biológicamente implausibles. Los percentiles describen la posición respecto a una población de referencia y no son un diagnóstico.
