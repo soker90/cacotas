@@ -3,13 +3,23 @@ import type { Baby, HeadCircumferenceRecord } from '../../../shared/types.ts'
 import { headCircumferencePercentile } from './percentiles.ts'
 
 const baby = (sex: 'male' | 'female'): Baby => ({
-  id: 'baby-1', name: 'Bebé', birthDate: '2026-01-01', zoneId: 'Europe/Madrid',
-  sex, createdAt: 0, updatedAt: 0, serverSeq: 0,
+  id: 'baby-1',
+  name: 'Bebé',
+  birthDate: '2026-01-01',
+  zoneId: 'Europe/Madrid',
+  sex,
+  createdAt: 0,
+  updatedAt: 0,
+  serverSeq: 0,
 })
 
 const record = (headCircumferenceCm: number): HeadCircumferenceRecord => ({
-  id: 'record-1', babyId: 'baby-1', headCircumferenceCm,
-  recordedAt: Date.UTC(2026, 0, 1, 12), deviceId: 'test', serverSeq: 0,
+  id: 'record-1',
+  babyId: 'baby-1',
+  headCircumferenceCm,
+  recordedAt: Date.UTC(2026, 0, 1, 12),
+  deviceId: 'test',
+  serverSeq: 0,
 })
 
 describe('head circumference percentiles', () => {
