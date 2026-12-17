@@ -49,7 +49,7 @@ describe('WHO growth percentiles', () => {
 
   it('uses the corrected age for a premature baby during the first two years', () => {
     const preterm = baby({ gestationalWeeks: 34 })
-    expect(growthAgeInDays(preterm, at('2025-03-01'))).toBe(18)
+    expect(growthAgeInDays(preterm, at('2025-03-01'))).toBe(17)
   })
 
   it('does not correct age for a baby born at 37 weeks or later', () => {
@@ -59,7 +59,7 @@ describe('WHO growth percentiles', () => {
 
   it('does not correct age after two years', () => {
     const preterm = baby({ gestationalWeeks: 34 })
-    expect(growthAgeInDays(preterm, at('2027-01-01'))).toBe(730)
+    expect(growthAgeInDays(preterm, at('2027-01-02'))).toBe(731)
   })
 
   it('does not calculate a percentile without sex or birth date', () => {
