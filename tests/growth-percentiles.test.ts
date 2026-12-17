@@ -63,8 +63,12 @@ describe('WHO growth percentiles', () => {
   })
 
   it('does not calculate a percentile without sex or birth date', () => {
-    expect(weightPercentile(baby({ sex: undefined }), weight(4, '2025-02-01'))).toBeNull()
-    expect(heightPercentile(baby({ birthDate: undefined }), height(55, '2025-02-01'))).toBeNull()
+    const unknownSex = baby()
+    delete unknownSex.sex
+    const unknownBirthDate = baby()
+    delete unknownBirthDate.birthDate
+    expect(weightPercentile(unknownSex, weight(4, '2025-02-01'))).toBeNull()
+    expect(heightPercentile(unknownBirthDate, height(55, '2025-02-01'))).toBeNull()
   })
 
   it('does not extrapolate beyond the WHO age range or before birth', () => {
