@@ -4,7 +4,7 @@
 // Regenerate with: python3 scripts/generate-data.py
 // Indicator: Length/height-for-age
 
-import type { LmsTable } from  '../who-types.ts';
+import type { LmsTable } from '../who-types.ts';
 
 /** Length/height-for-age, boys. x = day, 0.0…1856.0, step 1.0. */
 export const LHFA_BOYS: LmsTable = {
