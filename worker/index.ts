@@ -80,6 +80,18 @@ interface HeightRow {
   is_deleted: number
 }
 
+interface HeadCircumferenceRow {
+  seq: number
+  baby_seq: number
+  id: string
+  baby_id: string
+  head_circumference_cm: number
+  recorded_at: number
+  device_id: string
+  revision: number
+  is_deleted: number
+}
+
 interface BabyRow {
   id: string
   name: string
@@ -404,9 +416,14 @@ const rowToHeight = (row: HeightRow) => ({
 })
 
 const rowToHeadCircumference = (row: HeadCircumferenceRow) => ({
-  id: row.id, babyId: row.baby_id, headCircumferenceCm: row.head_circumference_cm,
-  recordedAt: row.recorded_at, deviceId: row.device_id, serverSeq: row.baby_seq,
-  revision: row.revision, deleted: row.is_deleted === 1,
+  id: row.id,
+  babyId: row.baby_id,
+  headCircumferenceCm: row.head_circumference_cm,
+  recordedAt: row.recorded_at,
+  deviceId: row.device_id,
+  serverSeq: row.baby_seq,
+  revision: row.revision,
+  deleted: row.is_deleted === 1,
 })
 
 const rowToBaby = (row: BabyRow) => ({
@@ -658,8 +675,8 @@ const handleSync = async (request: Request, env: Env): Promise<Response> => {
       ])
     } else if (revision > existing.revision) {
       await env.DB.batch([
-        env.DB.prepare(`UPDATE baby_sequences SET next_seq=next_seq+1 WHERE baby_id=?1 AND EXISTS (SELECT 1 FROM head_circumference_records WHERE id=?2 AND revision < ?3)`).bind(r.babyId, r.id, revision),
-        env.DB.prepare(`UPDATE head_circumference_records SET baby_seq=(SELECT next_seq-1 FROM baby_sequences WHERE baby_id=?3), head_circumference_cm=?4, recorded_at=?5, device_id=?6, revision=?7, is_deleted=?8 WHERE id=?1 AND household_id=?2 AND baby_id=?3 AND revision < ?7`).bind(r.id, householdId, r.babyId, r.headCircumferenceCm, r.recordedAt, r.deviceId, revision, deleted ? 1 : 0),
+        env.DB.prepare('UPDATE baby_sequences SET next_seq=next_seq+1 WHERE baby_id=?1 AND EXISTS (SELECT 1 FROM head_circumference_records WHERE id=?2 AND revision < ?3)').bind(r.babyId, r.id, revision),
+        env.DB.prepare('UPDATE head_circumference_records SET baby_seq=(SELECT next_seq-1 FROM baby_sequences WHERE baby_id=?3), head_circumference_cm=?4, recorded_at=?5, device_id=?6, revision=?7, is_deleted=?8 WHERE id=?1 AND household_id=?2 AND baby_id=?3 AND revision < ?7').bind(r.id, householdId, r.babyId, r.headCircumferenceCm, r.recordedAt, r.deviceId, revision, deleted ? 1 : 0),
       ])
     }
     accepted.push(r.id)
