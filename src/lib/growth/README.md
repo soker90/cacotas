@@ -1,6 +1,6 @@
 # Referencias OMS de crecimiento
 
-Cacotas incorpora las tablas LMS de peso para la edad y longitud/altura para la edad de WHO Child Growth Standards (0–5 años), para ambos sexos.
+Cacotas incorpora las tablas LMS de la OMS para peso para la edad y longitud/altura para la edad (0–5 años), para ambos sexos.
 
 - Los datos de referencia proceden de WHO Child Growth Standards y se distribuyen en las tablas generadas del proyecto `who-growth-standards`.
 - El cálculo LMS y la conversión de puntuación Z a percentil se ejecutan localmente en el dispositivo.
