@@ -1,5 +1,7 @@
-import type { Baby, HeightRecord, WeightRecord } from '../../../shared/types.ts'
+import type { Baby, HeadCircumferenceRecord, HeightRecord, WeightRecord } from '../../../shared/types.ts'
 import { LHFA_BOYS, LHFA_GIRLS } from './data/lhfa.ts'
+import { HCFA_BOYS } from './data/hcfa-boys.ts'
+import { HCFA_GIRLS } from './data/hcfa-girls.ts'
 import { WFA_BOYS, WFA_GIRLS } from './data/wfa.ts'
 import { calculatePercentile } from './who-lms.ts'
 
@@ -9,8 +11,8 @@ const PRETERM_THRESHOLD_WEEKS = 37
 const CORRECTION_LIMIT_DAYS = 730
 
 const tables = {
-  male: { weight: WFA_BOYS, height: LHFA_BOYS },
-  female: { weight: WFA_GIRLS, height: LHFA_GIRLS },
+  male: { weight: WFA_BOYS, height: LHFA_BOYS, headCircumference: HCFA_BOYS },
+  female: { weight: WFA_GIRLS, height: LHFA_GIRLS, headCircumference: HCFA_GIRLS },
 } as const
 
 const dateAtUtcMidnight = (date: Date): number =>
@@ -39,7 +41,7 @@ const percentileFor = (
   baby: Baby,
   recordedAt: number,
   value: number,
-  indicator: 'weight' | 'height'
+  indicator: 'weight' | 'height' | 'headCircumference'
 ): number | null => {
   if (baby.sex === undefined) return null
   const ageDays = growthAgeInDays(baby, recordedAt)
@@ -53,3 +55,6 @@ export const weightPercentile = (baby: Baby, record: WeightRecord): number | nul
 
 export const heightPercentile = (baby: Baby, record: HeightRecord): number | null =>
   percentileFor(baby, record.recordedAt, record.heightCm, 'height')
+
+export const headCircumferencePercentile = (baby: Baby, record: HeadCircumferenceRecord): number | null =>
+  percentileFor(baby, record.recordedAt, record.headCircumferenceCm, 'headCircumference')
