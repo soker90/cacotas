@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Baby, HeadCircumferenceRecord } from '../../../../shared/types.ts'
+import type { Baby, HeadCircumferenceRecord } from '../../../shared/types.ts'
 import { headCircumferencePercentile } from './percentiles.ts'
 
 const baby = (sex: 'male' | 'female'): Baby => ({
