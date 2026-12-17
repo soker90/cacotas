@@ -390,21 +390,23 @@ export const Growth = ({ baby }: { baby: Baby }) => {
         <h3>Histórico de perímetro craneal</h3>
         {headCircumferences.length === 0
           ? <p className='muted small'>Todavía no hay perímetros craneales registrados.</p>
-          : <ol className='growth-history'>
-            {[...headCircumferences].reverse().map((record) => (
-              <li key={record.id}>
-                <div className='growth-history-value'>
-                  <span>{formatDate(record.recordedAt)}</span>
-                  <strong>{record.headCircumferenceCm.toLocaleString('es-ES', { maximumFractionDigits: 1 })} cm</strong>
-                  {headCircumferencePercentile(baby, record) !== null && <small className='muted small'>Percentil {headCircumferencePercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}</small>}
-                </div>
-                <div className='growth-history-actions'>
-                  <button className='btn-neutral' type='button' onClick={() => { startHeadCircumferenceEdit(record) }}>Editar</button>
-                  <button className='btn-neutral' type='button' onClick={() => { void deleteHeadCircumference(record) }}>Borrar</button>
-                </div>
-              </li>
-            ))}
-          </ol>}
+          : (
+            <ol className='growth-history'>
+              {[...headCircumferences].reverse().map((record) => (
+                <li key={record.id}>
+                  <div className='growth-history-value'>
+                    <span>{formatDate(record.recordedAt)}</span>
+                    <strong>{record.headCircumferenceCm.toLocaleString('es-ES', { maximumFractionDigits: 1 })} cm</strong>
+                    {headCircumferencePercentile(baby, record) !== null && <small className='muted small'>Percentil {headCircumferencePercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}</small>}
+                  </div>
+                  <div className='growth-history-actions'>
+                    <button className='btn-neutral' type='button' onClick={() => { startHeadCircumferenceEdit(record) }}>Editar</button>
+                    <button className='btn-neutral' type='button' onClick={() => { void deleteHeadCircumference(record) }}>Borrar</button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
       </section>
       <p className='muted small'>
         Los percentiles son una referencia de seguimiento, no un diagnóstico. En bebés
