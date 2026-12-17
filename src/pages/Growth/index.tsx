@@ -232,11 +232,11 @@ export const Growth = ({ baby }: { baby: Baby }) => {
                   <div className='growth-history-value'>
                     <span>{formatDate(record.recordedAt)}</span>
                     <strong>{formatWeightKg(record.weightKg)} kg</strong>
-                  {weightPercentile(baby, record) !== null && (
-                    <small className='muted small'>
-                      Percentil {weightPercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}
-                    </small>
-                  )}
+                    {weightPercentile(baby, record) !== null && (
+                      <small className='muted small'>
+                        Percentil {weightPercentile(baby, record)?.toLocaleString('es-ES', { maximumFractionDigits: 1 })}
+                      </small>
+                    )}
                   </div>
                   <div className='growth-history-actions'>
                     <button className='btn-neutral' type='button' onClick={() => { startWeightEdit(record) }}>Editar</button>
