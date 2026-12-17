@@ -183,7 +183,6 @@ export const Growth = ({ baby }: { baby: Baby }) => {
     setError(null)
   }
 
-
   const cancelHeadCircumferenceEdit = (): void => {
     setEditingHeadCircumferenceId(null)
     setHeadCircumferenceText('')
@@ -216,8 +215,14 @@ export const Growth = ({ baby }: { baby: Baby }) => {
       })
     } else {
       await db.headCircumferenceRecords.add({
-        id: uuid(), babyId: baby.id, headCircumferenceCm: value, recordedAt,
-        deviceId: getDeviceId(), serverSeq: 0, revision: 1, deleted: false,
+        id: uuid(),
+        babyId: baby.id,
+        headCircumferenceCm: value,
+        recordedAt,
+        deviceId: getDeviceId(),
+        serverSeq: 0,
+        revision: 1,
+        deleted: false,
       })
     }
     notifyWrite()
@@ -386,7 +391,7 @@ export const Growth = ({ baby }: { baby: Baby }) => {
         {headCircumferences.length === 0
           ? <p className='muted small'>Todavía no hay perímetros craneales registrados.</p>
           : <ol className='growth-history'>
-              {[...headCircumferences].reverse().map((record) => (
+            {[...headCircumferences].reverse().map((record) => (
                 <li key={record.id}>
                   <div className='growth-history-value'>
                     <span>{formatDate(record.recordedAt)}</span>
@@ -399,7 +404,7 @@ export const Growth = ({ baby }: { baby: Baby }) => {
                   </div>
                 </li>
               ))}
-            </ol>}
+          </ol>}
       </section>
       <p className='muted small'>
         Los percentiles son una referencia de seguimiento, no un diagnóstico. En bebés
