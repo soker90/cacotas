@@ -4,7 +4,7 @@
 // Regenerate with: python3 scripts/generate-data.py
 // Indicator: Weight-for-age
 
-import type { LmsTable } from  '../who-types.ts';
+import type { LmsTable } from '../who-types.ts';
 
 /** Weight-for-age, boys. x = day, 0.0…1856.0, step 1.0. */
 export const WFA_BOYS: LmsTable = {
