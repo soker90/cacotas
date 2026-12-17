@@ -49,15 +49,15 @@ export interface GrowthResult {
 }
 
 export class OutOfRangeError extends Error {
-  constructor(
+  constructor (
     readonly indicator: Indicator,
     readonly x: number,
     readonly min: number,
-    readonly max: number,
+    readonly max: number
   ) {
     super(
       `${indicator}: x=${x} is outside the WHO range [${min}, ${max}]. ` +
-        `Pass { clamp: true } to clamp to the nearest bound instead.`,
+        'Pass { clamp: true } to clamp to the nearest bound instead.'
     )
     this.name = 'OutOfRangeError'
   }
