@@ -153,7 +153,7 @@ const AppRoutes = () => {
       const { baby, movements, weights, heightRecords, headCircumferenceRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
       if (settings !== undefined) applyHouseholdSettings(settings)
       const currentLocalBaby = localBaby
-      await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
+      await db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.headCircumferenceRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
         const localMovements = currentLocalBaby === null
           ? []
           : await db.movements.where('babyId').equals(currentLocalBaby.id).toArray()
@@ -182,7 +182,6 @@ const AppRoutes = () => {
         await db.weights.bulkPut(weights)
         await db.heightRecords.bulkPut(heightRecords)
       await db.headCircumferenceRecords.bulkPut(headCircumferenceRecords)
-        await db.headCircumferenceRecords.bulkPut(headCircumferenceRecords)
         await db.locations.bulkPut(locations)
         await db.treatments.bulkPut(treatments)
         await db.doseRecords.bulkPut(doseRecords)
