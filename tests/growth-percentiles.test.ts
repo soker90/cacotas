@@ -75,4 +75,9 @@ describe('WHO growth percentiles', () => {
     expect(weightPercentile(baby(), weight(4, '2024-12-31'))).toBeNull()
     expect(weightPercentile(baby(), weight(20, '2031-01-01'))).toBeNull()
   })
+
+  it('hides biologically implausible measurements instead of showing an extreme percentile', () => {
+    expect(weightPercentile(baby(), weight(40, '2025-01-01'))).toBeNull()
+    expect(heightPercentile(baby(), height(150, '2025-01-01'))).toBeNull()
+  })
 })
