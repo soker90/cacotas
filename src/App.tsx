@@ -282,7 +282,7 @@ const FirstLaunch = ({ backend, inviteCode, hasHousehold }: { backend: HttpSyncB
     if (decision?.route !== 'HOME' || !decision.remote) return
     const { baby, movements, weights, heightRecords, headCircumferenceRecords, locations, settings, treatments, doseRecords, appointments } = decision.remote
     if (settings !== undefined) applyHouseholdSettings(settings)
-    void db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
+    void db.transaction('rw', [db.babies, db.movements, db.weights, db.heightRecords, db.headCircumferenceRecords, db.locations, db.treatments, db.doseRecords, db.appointments], async () => {
       await db.babies.put(baby)
       await db.movements.bulkPut(movements)
       await db.weights.bulkPut(weights)
