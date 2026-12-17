@@ -186,7 +186,7 @@ export const Growth = ({ baby }: { baby: Baby }) => {
       <p className='muted small'>
         Registra el peso y la altura por separado. El peso se utiliza para mejorar
         la previsión de cambio de talla. También calculamos los percentiles de peso y
-        longitud/altura cuando conocemos el sexo y la fecha de nacimiento.
+        longitud/altura cuando se han indicado el sexo y la fecha de nacimiento.
       </p>
 
       <section className='card growth-section'>
